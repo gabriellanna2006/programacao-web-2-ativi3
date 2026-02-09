@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>FIPE</title>
+</head>
+<body>
+
+<select id="marca">
+<option value="">Marca</option>
+</select>
+
+<select id="modelo">
+<option value="">Modelo</option>
+</select>
+
+<select id="ano">
+<option value="">Ano</option>
+</select>
+
+<pre id="resultado"></pre>
+
+<script>
+const marca = document.getElementById("marca")
+const modelo = document.getElementById("modelo")
+const ano = document.getElementById("ano")
+const resultado = document.getElementById("resultado")
+
+fetch("marcas.php")
+.then(r => r.json())
+.then(d => {
+    d.forEach(m => {
+        marca.innerHTML += `<option value="${m.codigo}">${m.nome}</option>`
+    })
+})
+
+marca.addEventListener("change", () => {
+    modelo.innerHTML = '<option value="">Modelo</option>'
+    ano.innerHTML = '<option value="">Ano</option>'
+    resultado.textContent = ""
+
+    if (!marca.value) return
+
+    fetch(`modelos.php?marca=${marca.value}`)
+    .then(r => r.json())
+    .then(d => {
+        d.modelos.forEach(m => {
+            modelo.innerHTML += `<option value="${m.codigo}">${m.nome}</option>`
+        })
+    })
+})
+
+modelo.addEventListener("change", () => {
+    ano.innerHTML = '<option value="">Ano</option>'
+    resultado.textContent = ""
+
+    if (!modelo.value) return
+
+    fetch(`anos.php?marca=${marca.value}&modelo=${modelo.value}`)
+    .then(r => r.json())
+    .then(d => {
+        d.forEach(a => {
+            ano.innerHTML += `<option value="${a.codigo}">${a.nome}</option>`
+        })
+    })
+})
+
+ano.addEventListener("change", () => {
+    if (!ano.value) return
+
+    fetch(`preco.php?marca=${marca.value}&modelo=${modelo.value}&ano=${ano.value}`)
+    .then(r => r.json())
+    .then(d => {
+        resultado.textContent = JSON.stringify(d, null, 2)
+    })
+})
+</script>
+
+</body>
+</html>
